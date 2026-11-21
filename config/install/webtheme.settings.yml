@@ -11,6 +11,7 @@ logo:
   path: ''
   use_default: true
 mobile_menu_all_widths: 0
+sticky_header: 0
 site_branding_bg_color: default
 htmx_enabled: 0
 htmx_boost: 0

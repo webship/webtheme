@@ -27,6 +27,12 @@ function webtheme_form_system_theme_settings_alter(&$form, FormStateInterface $f
     '#default_value' => $settings->getSetting('mobile_menu_all_widths'),
     '#description' => t('Enables the mobile menu toggle at all widths.'),
   ];
+  $form['webtheme_settings']['webtheme_utilities']['sticky_header'] = [
+    '#type' => 'checkbox',
+    '#title' => t('Keep the header at the top'),
+    '#default_value' => $settings->getSetting('sticky_header'),
+    '#description' => t('The site header stays at the top of the window while the page scrolls, at every width.'),
+  ];
   $form['webtheme_settings']['webtheme_utilities']['site_branding_bg_color'] = [
     '#type' => 'select',
     '#title' => t('Header site branding background color'),

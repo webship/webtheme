@@ -17,6 +17,9 @@ webtheme.settings:
     mobile_menu_all_widths:
       type: integer
       label: "Mobile menu all widths"
+    sticky_header:
+      type: integer
+      label: "Keep the header at the top"
     site_branding_bg_color:
       type: string
       label: "Site branding background color"

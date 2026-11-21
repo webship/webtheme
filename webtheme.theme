@@ -44,6 +44,9 @@ function webtheme_preprocess_html(&$variables) {
   if (_webtheme_get_setting('mobile_menu_all_widths') === 1) {
     $variables['attributes']['class'][] = 'is-always-mobile-nav';
   }
+  if (_webtheme_get_setting('sticky_header') === 1) {
+    $variables['attributes']['class'][] = 'has-sticky-header';
+  }
 
   // Convert custom hex to hsl so we can use the hue value
   $brand_color_hex = _webtheme_get_setting('base_primary_color') ?? '#1b9ae4';

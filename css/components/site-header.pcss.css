@@ -19,6 +19,21 @@
   }
 }
 
+/*
+ * The header stays at the top while the page scrolls (the theme setting "Keep the header at the top", body class
+ * has-sticky-header), below Drupal's toolbar when there is one. Being itself sticky, it never leaves the window, so
+ * the wide layout's fixed-on-scroll menu (navigation-utils.js watches the header) never starts.
+ */
+.has-sticky-header .site-header {
+  position: sticky;
+  inset-block-start: var(--drupal-displace-offset-top, 0);
+}
+
+/* An in-page link stops below the header, not under it. */
+html:has(body.has-sticky-header) {
+  scroll-padding-block-start: calc(var(--drupal-displace-offset-top, 0px) + 5rem);
+}
+
 .site-header__fixable {
   display: flex;
   align-items: flex-end;

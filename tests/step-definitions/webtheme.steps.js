@@ -801,3 +801,60 @@ Then(/^the page should not scroll sideways$/, async function () {
     throw friendly(`The page is ${extra}px wider than the screen, so it scrolls sideways.`);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Front page banner.
+// ---------------------------------------------------------------------------
+
+/**
+ * Make the front page banner (.welcome-video) wider than the window by a
+ * number of pixels, centred as the theme centres it, the way a desktop
+ * scrollbar makes a 100vw banner wider than the page. When the front page
+ * has no banner, one is put at the top of its main content first.
+ *
+ * Example #1: When the front page banner is 30 pixels wider than the window
+ */
+When(/^the front page banner is (\d+) pixels wider than the window$/, async function (pixels) {
+  const placed = await this.page.evaluate((extra) => {
+    if (!document.body.classList.contains('path-frontpage')) return 'not the front page';
+    let banner = document.querySelector('.layout-main .welcome-video');
+    if (!banner) {
+      const main = document.querySelector('.layout-main main') || document.querySelector('.layout-main');
+      if (!main) return 'no .layout-main';
+      banner = document.createElement('div');
+      banner.className = 'welcome-video';
+      banner.setAttribute('data-webtheme-test', 'front-page-banner');
+      main.prepend(banner);
+    }
+    banner.style.setProperty('width', `calc(100vw + ${extra}px)`, 'important');
+    banner.style.setProperty('flex-basis', `calc(100vw + ${extra}px)`, 'important');
+    banner.style.setProperty('margin-left', `calc(-50vw - ${extra / 2}px)`, 'important');
+    banner.style.setProperty('margin-right', `calc(-50vw - ${extra / 2}px)`, 'important');
+    return '';
+  }, Number(pixels));
+  if (placed) {
+    throw friendly(`Expected the front page with a .layout-main region for the banner, but there is ${placed}.`);
+  }
+});
+
+/**
+ * The front page banner reaches both edges of the page: clipping what it
+ * spills past the page must not make it narrower than the page.
+ *
+ * Example #1: Then the front page banner should fill the page
+ */
+Then(/^the front page banner should fill the page$/, async function () {
+  const box = await this.page.evaluate(() => {
+    const banner = document.querySelector('.layout-main .welcome-video');
+    if (!banner) return null;
+    const r = banner.getBoundingClientRect();
+    return { left: Math.round(r.left), right: Math.round(r.right), width: document.documentElement.clientWidth };
+  });
+  if (!box) {
+    throw friendly('Expected the front page banner (.welcome-video), but it is not on the page.');
+  }
+  if (box.left > 0 || box.right < box.width) {
+    throw friendly(`The banner runs from ${box.left}px to ${box.right}px: it should reach both edges of the ${box.width}px page.`);
+  }
+});
+

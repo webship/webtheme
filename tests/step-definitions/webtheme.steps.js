@@ -858,3 +858,53 @@ Then(/^the front page banner should fill the page$/, async function () {
   }
 });
 
+
+// ---------------------------------------------------------------------------
+// Long names in body text.
+// ---------------------------------------------------------------------------
+
+/**
+ * Put a long name (a settings path, an environment variable) as plain text
+ * at the end of the first paragraph of the body text (.text-content), so a
+ * scenario can check how the theme lays out one long word on a small screen.
+ *
+ * Example #1: When I put the long name "worldParameters.businessIntelligence.blockOutsideRequests" in the body text
+ * Example #2: And I put the long name "WEBSHIP_JS_BUSINESS_INTELLIGENCE_PASSWORD_FILE" in the body text
+ */
+When(/^(?:I |we )?put the long name "([^"]+)" in the body text$/, async function (value) {
+  const placed = await this.page.evaluate((text) => {
+    const body = document.querySelector('.text-content');
+    if (!body) return false;
+    const target = body.querySelector('p') || body;
+    const name = document.createElement('span');
+    name.setAttribute('data-webtheme-test', 'long-name');
+    name.textContent = text;
+    target.appendChild(document.createTextNode(' '));
+    target.appendChild(name);
+    return true;
+  }, value);
+  if (!placed) {
+    throw friendly('Expected body text (.text-content) on the page to put the long name in, but there is none.');
+  }
+});
+
+/**
+ * The long name a scenario put in the body text ends inside the screen.
+ *
+ * Example #1: Then the long name should stay inside the screen
+ * Example #2: And the long name should stay inside the screen
+ */
+Then(/^the long name should stay inside the screen$/, async function () {
+  const box = await this.page.evaluate(() => {
+    const name = document.querySelector('span[data-webtheme-test="long-name"]');
+    if (!name) return null;
+    const right = Math.max(...[...name.getClientRects()].map((r) => r.right));
+    return { right: Math.round(right), width: document.documentElement.clientWidth };
+  });
+  if (!box) {
+    throw friendly('Expected the long name put in the body text, but it is not on the page.');
+  }
+  if (box.right > box.width + 1) {
+    throw friendly(`The long name ends at ${box.right}px, past the ${box.width}px of the screen: it should wrap.`);
+  }
+});

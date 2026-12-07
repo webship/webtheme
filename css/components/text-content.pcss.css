@@ -42,6 +42,7 @@
    }
 
    & p {
+     overflow-wrap: anywhere;
      margin-block-start: var(--sp);     margin-block-end: var(--sp);     &:first-child {
        margin-block-start: 0;
      }
@@ -59,6 +60,7 @@
    }
 
    & li {
+    overflow-wrap: anywhere;
     margin-block-start: var(--sp);     margin-block-end: var(--sp);     &:first-child {
       margin-block-start: 0;
     }

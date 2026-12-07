@@ -59,6 +59,7 @@
      }
 
  .text-content p, .cke_editable p {
+     overflow-wrap: anywhere;
      margin-block-start: var(--sp);     margin-block-end: var(--sp)
    }
 
@@ -81,6 +82,7 @@
      }
 
  .text-content li, .cke_editable li {
+    overflow-wrap: anywhere;
     margin-block-start: var(--sp);     margin-block-end: var(--sp)
     }
 

@@ -124,7 +124,7 @@
 
   .layout--twocol-section{
     flex-wrap: wrap
-  }     @media (min-width: 38.88889rem) {
+  }     @media (min-width: 55.55556rem) {
 
   .layout--twocol-section{
       flex-wrap: inherit

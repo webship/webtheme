@@ -105,7 +105,7 @@
   }
 
   .layout--twocol-section{
-    flex-wrap: wrap;     @media (--md) {
+    flex-wrap: wrap;     @media (--lg) {
       flex-wrap: inherit;
     }
   }

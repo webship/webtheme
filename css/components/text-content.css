@@ -104,6 +104,7 @@
 
  .text-content code, .cke_editable code {
      background-color: var(--color--gray-95);
+     overflow-wrap: anywhere;
    }
 
  .text-content pre code, .cke_editable pre code {

@@ -739,3 +739,65 @@ When(/^(?:I |we )?tap beside the open (?:mobile )?menu$/, async function () {
   }
   await smartSettle(this.page, 1500);
 });
+
+// ---------------------------------------------------------------------------
+// Long inline code.
+// ---------------------------------------------------------------------------
+
+/**
+ * Put an inline code value at the end of the first paragraph of the body
+ * text (.text-content), as an editor's `code` button would, so a scenario
+ * can check how the theme lays out a long value on a small screen.
+ *
+ * Example #1: When I put the inline code "github.com/webship/workspace-<name>" in the body text
+ * Example #2: And I put the inline code "a-very-long-value" in the body text
+ */
+When(/^(?:I |we )?put the inline code "([^"]+)" in the body text$/, async function (value) {
+  const placed = await this.page.evaluate((text) => {
+    const body = document.querySelector('.text-content');
+    if (!body) return false;
+    const target = body.querySelector('p') || body;
+    const code = document.createElement('code');
+    code.setAttribute('data-webtheme-test', 'long-inline-code');
+    code.textContent = text;
+    target.appendChild(document.createTextNode(' '));
+    target.appendChild(code);
+    return true;
+  }, value);
+  if (!placed) {
+    throw friendly('Expected body text (.text-content) on the page to put the inline code in, but there is none.');
+  }
+});
+
+/**
+ * The inline code a scenario put in the body text ends inside the screen.
+ *
+ * Example #1: Then the inline code should stay inside the screen
+ */
+Then(/^the inline code should stay inside the screen$/, async function () {
+  const box = await this.page.evaluate(() => {
+    const code = document.querySelector('code[data-webtheme-test="long-inline-code"]');
+    if (!code) return null;
+    const r = code.getBoundingClientRect();
+    return { right: Math.round(r.right), width: document.documentElement.clientWidth };
+  });
+  if (!box) {
+    throw friendly('Expected the inline code put in the body text, but it is not on the page.');
+  }
+  if (box.right > box.width + 1) {
+    throw friendly(`The inline code ends at ${box.right}px, past the ${box.width}px of the screen: it should wrap.`);
+  }
+});
+
+/**
+ * The page is no wider than the screen: nothing makes it scroll sideways.
+ *
+ * Example #1: Then the page should not scroll sideways
+ * Example #2: And the page should not scroll sideways
+ */
+Then(/^the page should not scroll sideways$/, async function () {
+  const extra = await this.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (extra > 1) {
+    throw friendly(`The page is ${extra}px wider than the screen, so it scrolls sideways.`);
+  }
+});

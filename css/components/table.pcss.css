@@ -100,3 +100,14 @@
 .views-field-node-bulk-form .form-item {
   margin: 0;
 }
+
+/* A table of the body text scrolls inside its own box (js/table-scroll.js), as code blocks do. */
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--color--blue-50);
+    outline-offset: 2px;
+  }
+}

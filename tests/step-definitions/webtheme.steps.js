@@ -908,3 +908,90 @@ Then(/^the long name should stay inside the screen$/, async function () {
     throw friendly(`The long name ends at ${box.right}px, past the ${box.width}px of the screen: it should wrap.`);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Wide tables in body text.
+// ---------------------------------------------------------------------------
+
+/**
+ * Put a table of six columns after the first paragraph of the body text
+ * (.text-content), wider than a phone's screen, then attach the behaviors
+ * to it, as Drupal does for content it adds to a page.
+ *
+ * Example #1: When I put a wide table in the body text
+ * Example #2: And I put a wide table in the body text
+ */
+When(/^(?:I |we )?put a wide table in the body text$/, async function () {
+  const placed = await this.page.evaluate(() => {
+    const body = document.querySelector('.text-content');
+    if (!body) return false;
+    const words = ['Runtime', 'Kubernetes', 'Docker Compose', 'Podman', 'Docksal', 'Lando'];
+    const table = document.createElement('table');
+    table.setAttribute('data-webtheme-test', 'wide-table');
+    const head = table.createTHead().insertRow();
+    words.forEach((word) => {
+      const th = document.createElement('th');
+      th.textContent = word;
+      head.appendChild(th);
+    });
+    const row = table.createTBody().insertRow();
+    words.forEach((word) => {
+      row.insertCell().textContent = `${word} builds the site in a container`;
+    });
+    const first = body.querySelector('p');
+    if (first) first.after(table);
+    else body.appendChild(table);
+    if (window.Drupal && window.Drupal.attachBehaviors) {
+      window.Drupal.attachBehaviors(body, window.drupalSettings);
+    }
+    return true;
+  });
+  if (!placed) {
+    throw friendly('Expected body text (.text-content) on the page to put the table in, but there is none.');
+  }
+});
+
+/**
+ * The table a scenario put in the body text sits in a box of its own that
+ * scrolls sideways, ends inside the screen, and a keyboard user can reach:
+ * a labelled region that takes focus.
+ *
+ * Example #1: Then the table should scroll inside its own box
+ * Example #2: And the table should scroll inside its own box
+ */
+Then(/^the table should scroll inside its own box$/, async function () {
+  const box = await this.page.evaluate(() => {
+    const table = document.querySelector('table[data-webtheme-test="wide-table"]');
+    if (!table) return null;
+    const screen = document.documentElement.clientWidth;
+    let el = table.parentElement;
+    while (el && el !== document.body) {
+      const overflow = getComputedStyle(el).overflowX;
+      if ((overflow === 'auto' || overflow === 'scroll') && el.scrollWidth > el.clientWidth) {
+        const r = el.getBoundingClientRect();
+        return {
+          found: true,
+          right: Math.round(r.right),
+          screen,
+          focusable: el.tabIndex >= 0,
+          role: el.getAttribute('role'),
+          label: el.getAttribute('aria-label') || '',
+        };
+      }
+      el = el.parentElement;
+    }
+    return { found: false, width: Math.round(table.getBoundingClientRect().width), screen };
+  });
+  if (!box) {
+    throw friendly('Expected the table put in the body text, but it is not on the page.');
+  }
+  if (!box.found) {
+    throw friendly(`The table is ${box.width}px wide on a ${box.screen}px screen, and no box around it scrolls sideways.`);
+  }
+  if (box.right > box.screen + 1) {
+    throw friendly(`The table's scroll box ends at ${box.right}px, past the ${box.screen}px of the screen.`);
+  }
+  if (!box.focusable || box.role !== 'region' || !box.label) {
+    throw friendly(`The table's scroll box should be a labelled region that takes keyboard focus (role "${box.role}", label "${box.label}", focusable: ${box.focusable}).`);
+  }
+});

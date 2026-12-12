@@ -20,6 +20,12 @@
             "url": "https://packages.drupal.org/8"
         }
     ],
+    "funding": [
+        {
+            "type": "other",
+            "url": "https://webship.co/sponsor"
+        }
+    ],
     "require": {
         "drupal/core": "^11.4 || ^12",
         "drupal/ui_icons": "^1.1 || ^2.0",

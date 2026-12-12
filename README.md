@@ -256,3 +256,7 @@ Generate the theme again with the new UI Suite UIkit and compare:
 ```shell
 php core/scripts/dr generate-theme webtheme --starterkit ui_suite_uikit --path themes/custom
 ```
+
+## Sponsor
+
+This project is free and open source. If it helps your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps the Webship projects working with every new Drupal release.

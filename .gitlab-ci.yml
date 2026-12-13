@@ -13,6 +13,9 @@ variables:
   DRUPAL_CORE: "11.4.x-dev"
   _TARGET_PHP: "8.5"
   YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+  # Display Builder 1.0.0-beta10 breaks on Drupal 11.5 (scripts without core/drupal,
+  # a prop type read as a list); fixed on 1.0.x (#3645812), not released yet.
+  _COMPOSER_PATCHES_FILE: "patches.json"
 
 .composer-base:
   variables:

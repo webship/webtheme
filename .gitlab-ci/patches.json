@@ -1,0 +1,7 @@
+{
+  "patches": {
+    "drupal/display_builder": {
+      "Issue #3645812: Drupal 11.5 compatibility (library dependencies, prop types), until the next release": ".gitlab-ci/display_builder-3645812-drupal-11-5.patch"
+    }
+  }
+}

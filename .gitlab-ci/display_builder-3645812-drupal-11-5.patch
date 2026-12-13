@@ -1,0 +1,69 @@
+diff --git a/display_builder.libraries.yml b/display_builder.libraries.yml
+index 363e86a..f34066b 100644
+--- a/display_builder.libraries.yml
++++ b/display_builder.libraries.yml
+@@ -16,11 +16,15 @@ _htmx_sse_cdn:
+       attributes:
+         # integrity: 'sha384-Y4gc0CK6Kg+hmulDc6rZPJu0tqvk7EWlih0Oh+2OkAi1ZDlCbBDCQEE2uVk472Ky'
+         crossorigin: anonymous
++  dependencies:
++    - core/htmx
+ 
+ _htmx_sse_local:
+   js:
+     /libraries/htmx-ext-sse/node_modules/htmx-ext-sse/dist/sse.min.js:
+       minified: true
++  dependencies:
++    - core/htmx
+ 
+ shoelace:
+   remote: https://shoelace.style/
+@@ -78,6 +82,8 @@ _shoelace_local:
+ local_storage_manager:
+   js:
+     ./assets/js/localStorageManager.js: {}
++  dependencies:
++    - core/drupal
+ 
+ # Shared htmx:afterRequest path classifier.
+ # @see assets/js/instances.js
+@@ -94,6 +100,10 @@ viewport_switcher:
+       ./assets/css/viewport_switcher.css: {}
+   js:
+     ./assets/js/viewport_switcher.js: {}
++  dependencies:
++    - core/drupal
++    - core/once
++    - display_builder/local_storage_manager
+ 
+ # The Preview island's placeholder markers. Attached by the island itself, and
+ # only when it actually emitted one, because this has to load inside the
+@@ -116,6 +126,10 @@ scaffold_options:
+ expand:
+   js:
+     ./assets/js/expand.js: {}
++  dependencies:
++    - core/drupal
++    - core/once
++    - display_builder/local_storage_manager
+ 
+ # The history island's logs dropdown, pinned open across island rebuilds.
+ # @see \Drupal\display_builder\Plugin\display_builder\Island\HistoryButtons
+diff --git a/src/ComponentLibraryDefinitions.php b/src/ComponentLibraryDefinitions.php
+index 6c35fcb..1e8039d 100644
+--- a/src/ComponentLibraryDefinitions.php
++++ b/src/ComponentLibraryDefinitions.php
+@@ -280,10 +280,10 @@ class ComponentLibraryDefinitions {
+     // - array has items, minItems, maxItems, uniqueItems...
+     // - object has properties...
+     // - number and integer have multipleOf, minimum, maximum...
+-    // There is this weird mechanism in SDC adding the object type to all
+-    // props. We need to deal with that until we remove it.
++    // Before Drupal 11.5, SDC added the object type to all props, so the type
++    // is a string or an array.
+     // @see \Drupal\Core\Theme\Component\ComponentMetadata::parseSchemaInfo()
+-    if ($prop['type'] === 'boolean' || empty(\array_diff($prop['type'], ['object', 'boolean']))) {
++    if (empty(\array_diff((array) $prop['type'], ['object', 'boolean']))) {
+       return FALSE;
+     }
+ 

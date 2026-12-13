@@ -149,6 +149,11 @@ stylelint:
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT config:set system.performance css.preprocess 0 -y
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT config:set system.performance js.preprocess 0 -y
     - printf "\n\$config['system.performance']['css']['preprocess'] = FALSE;\n\$config['system.performance']['js']['preprocess'] = FALSE;\n\$config['system.logging']['error_level'] = 'verbose';\n" >> $CI_PROJECT_DIR/$_WEB_ROOT/sites/default/settings.php
+    # ── Front page (Drupal 11.5) ────────────────────────────────────────────
+    # From Drupal 11.5 a fresh Standard site opens on /admin/welcome, which a
+    # visitor may not see (403). The suite reads the front end of the theme:
+    # make a published Basic page the front page, as a real site has one.
+    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT php:eval '$n = \Drupal\node\Entity\Node::create(["type" => "page", "title" => "Welcome", "status" => 1]); $n->save(); \Drupal::configFactory()->getEditable("system.site")->set("page.front", "/node/" . $n->id())->save();'
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
     # ── Front-page diagnostic ────────────────────────────────────────────────
     # Surface any server-side error before the browser suite runs. error_level
@@ -199,3 +204,9 @@ webship-js-test:
     reports:
       junit: tests/reports/junit.xml
   allow_failure: false
+
+# Up to Drupal 11.4 the CI templates kept deprecations from failing a test; from
+# 11.5 they fail it, and contrib (ui_patterns) still triggers some. Keep the earlier behaviour.
+phpunit:
+  variables:
+    _PHPUNIT_EXTRA: "--suppress-deprecations"

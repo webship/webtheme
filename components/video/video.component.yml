@@ -10,6 +10,8 @@ props:
       title: "Video URL"
       description: "The address of the video file, an MP4 or a WebM. For example /themes/contrib/webtheme/assets/video/love-to-help.mp4."
       type: string
+      examples:
+        - /themes/contrib/webtheme/assets/video/love-to-help.mp4
     poster:
       title: "Poster URL"
       description: "The image shown before the video plays."

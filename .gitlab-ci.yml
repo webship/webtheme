@@ -120,6 +120,10 @@ stylelint:
     # in the Tags vocabulary) and Basic page.
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT recipe $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/article_tags -y
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT recipe $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -y
+    # Drupal 11.5's Standard profile no longer imports a front page listing;
+    # these tests use /node, so import core's Promoted Content view (/node).
+    - mkdir -p /tmp/promoted-content && cp $CI_PROJECT_DIR/$_WEB_ROOT/core/modules/node/config/optional/views.view.promoted_content.yml /tmp/promoted-content/
+    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT config:import --partial --source=/tmp/promoted-content -y
     # ── Theme install + set as default ──────────────────────────────────────
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT theme:enable webtheme -y
     - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT config:set system.theme default webtheme -y

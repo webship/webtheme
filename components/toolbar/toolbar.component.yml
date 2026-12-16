@@ -12,8 +12,8 @@ props:
     toolbar_heading:
       type: [string, object, "null"]
     tabs:
-      type: [array, "null"]
+      type: [array, object, "null"]
     trays:
-      type: [array, "null"]
+      type: [array, object, "null"]
     remainder:
       type: [string, object, "null"]

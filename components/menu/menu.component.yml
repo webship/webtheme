@@ -12,6 +12,6 @@ props:
       type: [string, "null"]
       title: Menu machine name
     items:
-      type: [array, "null"]
+      type: [array, object, "null"]
       title: Menu items
       description: Nested list of menu item objects (title, url, below, …).

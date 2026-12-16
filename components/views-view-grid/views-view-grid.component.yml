@@ -15,5 +15,5 @@ props:
       title: Style plugin options
       description: alignment + columns from the views style plugin.
     items:
-      type: [array, "null"]
+      type: [array, object, "null"]
       title: Grid items

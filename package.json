@@ -40,7 +40,7 @@
     "stylelint": "~15",
     "stylelint-config-standard": "~33",
     "stylelint-order": "~6",
-    "webship-js": "~2.0"
+    "webship-js": "2.0.5"
   },
   "browserslist": [
     "last 2 Chrome major versions",

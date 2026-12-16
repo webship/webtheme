@@ -88,6 +88,8 @@ comments:
       css/components/comments.css: {}
   js:
     js/comments.js: {}
+  dependencies:
+    - core/drupal
 
 content-below:
   version: VERSION
@@ -297,6 +299,8 @@ tabs:
       css/components/tabs.css: {}
   js:
     js/tabs.js: {}
+  dependencies:
+    - core/drupal
 
 tags:
   version: VERSION

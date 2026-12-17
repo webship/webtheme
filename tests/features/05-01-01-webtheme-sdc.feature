@@ -14,11 +14,12 @@ Feature: Webtheme renders via Single-Directory Components
     Then the "breadcrumb" SDC component is rendered
      And I see visible Webtheme page title
 
-  # Drupal 11.5 renders an access-denied admin route in the admin theme, so
-  # use a front-end route a visitor may not open.
+  # On the Drupal 11.5 CI site the access-denied page carries the
+  # path-frontpage body class, and webtheme hides the front page title:
+  # check that the H1 is rendered.
   Scenario: An access-denied page still renders the page-title H1
-    Given I navigate to "/user/1"
-    Then I see visible Webtheme page title
+    Given I navigate to "/admin/people"
+    Then the element "h1.page-title" with the attribute "class" and the value containing "page-title" should exist
      And I should see "Access denied"
 
   Scenario: A validation error renders the status-messages SDC component

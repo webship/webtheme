@@ -1,4 +1,3 @@
-{% extends "item-list.html.twig" %}
 {#
 /**
  * @file
@@ -16,6 +15,7 @@
  * - context: An list of contextual data associated with the list. For search
  *   results, the following data is set:
  *   - plugin: The search plugin ID, for example "node_search".
+ * - count: The number of results and the words searched (webtheme_preprocess_item_list__search_results()).
  *
  * @see template_preprocess_item_list()
  */
@@ -32,3 +32,17 @@
 ]
 %}
 {% set attributes = attributes.addClass(classes) %}
+{% if items or empty %}
+  {%- if count -%}
+    <p class="search-results__count" role="status">{{ count }}</p>
+  {%- endif -%}
+  {%- if items -%}
+    <{{ list_type }}{{ attributes }}>
+    {%- for item in items -%}
+      <li{{ item.attributes.addClass(listClasses) }}>{{ item.value }}</li>
+    {%- endfor -%}
+    </{{ list_type }}>
+  {%- else -%}
+    {{- empty -}}
+  {%- endif -%}
+{%- endif %}

@@ -166,3 +166,20 @@ ul {
   font-size: var(--font-size-xxxs);
   font-family: var(--font-sans);
 }
+
+/*
+ * WCAG 2.2 AA.
+ * 1.4.10 Reflow: a wide button (the search form's) never makes a phone's page scroll sideways.
+ */
+.search-form .button,
+.search-form input[type="submit"] {
+  max-width: 100%;
+}
+
+/*
+ * 2.4.7, 1.4.11 (WCAG 2.2 AA): a button-styled link takes the focus outline in the darkest grey, not in its own
+ * white text colour, which vanishes on a light section (#0d1214: 18:1 on white, 4:1 on the brand blue).
+ */
+a.button:focus {
+  outline-color: var(--color--gray-0);
+}

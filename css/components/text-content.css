@@ -195,3 +195,28 @@
      line-height: var(--sp3)
  }
    }
+
+/*
+ * WCAG 2.2 AA.
+ * 1.4.1 Use of Color: a link in text is underlined, not told apart by its colour alone.
+ */
+.text-content a:not(.button),
+.cke_editable a:not(.button) {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  box-shadow: none;
+}
+
+/* 2.1.1 Keyboard: a code block outside the docs wraps its lines instead of scrolling where the keyboard cannot reach. */
+body:not(.docs-page) .text-content pre,
+body:not(.docs-page) .text-content pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 1.4.10 Reflow (WCAG 2.2 AA): a long path or URL in inline code breaks rather than widening the page. */
+.text-content :not(pre) > code {
+  overflow-wrap: anywhere;
+}

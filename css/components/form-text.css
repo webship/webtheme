@@ -104,3 +104,12 @@
    width: var(--sp3);
    padding: 0;
  }
+
+ /* A search field shows its keyboard focus with a clear ring (2.4.7 Focus Visible). */
+
+ [type="search"]:focus,
+[type="search"]:focus-visible {
+  border-color: var(--color--blue-20);
+  outline: 2px solid var(--color--blue-20);
+  outline-offset: 1px;
+}

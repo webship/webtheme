@@ -2,19 +2,16 @@
 /**
  * @file
  * Webtheme SDC: search-result.
+ *
+ * Where the result is (section) and, for dated content, its date; then the title and the snippet,
+ * whose matched words core wraps in <strong>.
  */
 #}
-{% if info_split %}
-  <div class="search-result__meta">
-    {% if info_split.user %}
-      <span>
-        {{ 'By'|t }} {% apply spaceless %}<span class="search-result__author">{{ info_split.user }}</span>{% endapply %}
-      </span>
-    {% endif %}
-    {% if info_date %}
-      <span class="search-result__date">, {{ info_date }}</span>
-    {% endif %}
-  </div>
+{% if section or info_date %}
+  <p class="search-result__meta">
+    {% if section %}<span class="search-result__section">{{ section }}</span>{% endif %}
+    {% if info_date %}<span class="search-result__date">{{ info_date }}</span>{% endif %}
+  </p>
 {% endif %}
 {% if title %}
   {% block title_prefix %}{% endblock %}

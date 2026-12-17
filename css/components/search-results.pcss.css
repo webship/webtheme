@@ -76,3 +76,188 @@
     margin-block-end: var(--sp3);
   }
 }
+
+/* ---- The search page: the form, the count, each result and the empty state ------------------ */
+
+/* One row: the field and its button side by side, the label above (3.3.2 Labels or Instructions). */
+.search-form .container-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 760px;
+}
+
+.search-form .container-inline .form-item {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.search-form .container-inline .form-search {
+  width: 100%;
+  min-height: 56px;
+  padding-inline-start: 48px;
+  background: var(--color--white) url("../../images/icon/Icon-search.svg") no-repeat 14px center / 22px 22px;
+}
+
+.search-form .container-inline .form-search:focus {
+  border-color: var(--color--blue-20);
+  outline: 2px solid var(--color--blue-20);
+  outline-offset: 1px;
+}
+
+.search-form .container-inline .form-search::placeholder {
+  opacity: 1;
+  color: var(--color--gray-25);
+}
+
+.search-form .container-inline .form-submit {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 56px;
+  margin: 0;
+  padding-inline: 32px;
+}
+
+.search-form .search-help-link {
+  display: inline-block;
+  margin-block-start: 12px;
+  color: var(--color--blue-10);
+  font-size: 15px;
+}
+
+.search-results__count {
+  margin-block: 0 24px;
+  color: var(--color--gray-20);
+  font-size: 16px;
+}
+
+.search-results__item .search-result__meta {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-block: 0 6px;
+  color: var(--color--gray-20);
+}
+
+.search-result__section {
+  display: inline-block;
+  padding: 2px 10px;
+  color: var(--color--blue-10);
+  border-radius: 999px;
+  background: var(--color--blue-90);
+  box-shadow: inset 0 0 0 1px var(--color--blue-70);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.search-results__item .search-result__title a {
+  color: var(--color--gray-0);
+  text-decoration: none;
+}
+
+.search-results__item .search-result__title a:hover,
+.search-results__item .search-result__title a:focus-visible {
+  color: var(--color--blue-10);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.search-results__item .search-result__title a:focus-visible {
+  outline: 3px solid var(--color--blue-20);
+  outline-offset: 3px;
+}
+
+.search-result__snippet {
+  max-width: 72ch;
+  color: var(--color--gray-10);
+}
+
+/* The matched words core wraps in <strong>: marked, as in the documentation search. */
+.search-result__snippet strong {
+  padding: 0 2px;
+  color: var(--color--gray-0);
+  border-radius: 3px;
+  background: #c6e0f5;
+  font-weight: 600;
+}
+
+.search-form .container-inline .form-submit,
+.search-form .container-inline .form-submit:hover {
+  height: 56px;
+  padding-block: 0;
+  line-height: 1;
+}
+
+.search-results__item {
+  padding-block-end: 28px;
+}
+
+.search-results .search-results__item {
+  margin-block-end: 28px;
+}
+
+.search-results__item .search-result__title {
+  margin-block-end: 8px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.search-results__item .search-result__snippet {
+  padding-block-end: 0;
+}
+
+.search-empty {
+  margin-block-start: 24px;
+  max-width: 640px;
+  padding: 24px;
+  border: 1px solid var(--color--gray-80);
+  border-radius: 12px;
+  background: var(--color--gray-95);
+}
+
+.search-empty p {
+  margin-block: 0 12px;
+}
+
+.search-empty__title {
+  font-size: 20px;
+}
+
+.search-empty__heading {
+  margin-block: 20px 10px;
+  font-size: 16px;
+}
+
+.search-empty__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-empty__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 16px;
+  text-decoration: none;
+  color: var(--color--blue-10);
+  border: 1px solid var(--color--blue-70);
+  border-radius: 999px;
+  background: var(--color--white);
+  font-weight: 600;
+}
+
+.search-empty__links a:hover,
+.search-empty__links a:focus-visible {
+  border-color: var(--color--blue-20);
+  background: var(--color--blue-90);
+}
+
+.search-empty__links a:focus-visible {
+  outline: 3px solid var(--color--blue-20);
+  outline-offset: 2px;
+}

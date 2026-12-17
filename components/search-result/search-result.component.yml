@@ -3,8 +3,8 @@ name: Search result
 status: stable
 description: >
   Single result row inside the search-results listing. Mirrors core's
-  search_result variable contract (info_split.user / info_date, title with
-  url, optional snippet).
+  search_result variable contract (section / info_date, title with url,
+  optional snippet with the matched words in <strong>).
 props:
   type: object
   properties:
@@ -23,6 +23,10 @@ props:
       title: Info-split metadata
     info_date:
       type: [string, object, "null"]
+    section:
+      type: [string, object, "null"]
+      title: Section
+      description: Where the result is (its book section or content type), shown above the title.
     snippet:
       type: [string, object, "null"]
     layout:

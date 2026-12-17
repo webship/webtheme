@@ -4,12 +4,13 @@
  */
 
  @import "../base/media-queries.pcss.css"; ::placeholder {
-  color: var(--color--main-1);
+  /* AA for text (4.5:1) on the white fields; the theme blue reads 3.6:1. */
+  color: var(--color--gray-25);
 }
 
 /* IE 10 and 11 needs this set as important. */
 :-ms-input-placeholder {
-  color: var(--color--main-1) !important;
+  color: var(--color--gray-25) !important;
 }
 
 

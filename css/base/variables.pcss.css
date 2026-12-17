@@ -113,7 +113,7 @@
   --color--gray-8: #171e23;
   --color--gray-10: #313637; /* Black 2 */
   --color--gray-20: #666666; /* Black 3 */
-  --color--gray-25: #5d7585; /* Gray Dark */
+  --color--gray-25: #5a7282; /* Gray Dark (was #5d7585: 4.5:1 on gray-90, WCAG 2.2 AA) */
   --color--gray-28: #7d919d; /* Gray Dark 2 */
   --color--gray-30: #7e96a7; /* Gray medium */
   --color--gray-40: #98abb9; /* Gray medium 1 */
@@ -127,8 +127,8 @@
 
   /* Blue colors */
   --color--blue-10: #004e80;
-  --color--blue-20: #0c7fc8; /* Blue dark */
-  --color--blue-30: #358fc8; /* Blue dark 2 */
+  --color--blue-20: #0b74b7; /* Blue dark (was #0c7fc8: 4.5:1 on blue-90, WCAG 2.2 AA) */
+  --color--blue-30: #2d7bab; /* Blue dark 2 (was #358fc8: 4.5:1 with white, WCAG 2.2 AA) */
   --color--blue-40: #84aec8; /* Blue medium */
   --color--blue-50: #5c9ec8; /* Blue medium 2 */
   --color--blue-70: #c5d9e5; /* Blue bright */

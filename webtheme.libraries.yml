@@ -54,6 +54,7 @@ global-styling:
     js/table-scroll.js: {}
   dependencies:
     - core/drupal
+    - core/drupal.debounce
     - core/once
     - core/tabbable
     - webtheme/navigation-base

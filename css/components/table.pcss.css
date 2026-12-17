@@ -101,13 +101,16 @@
   margin: 0;
 }
 
-/* A table of the body text scrolls inside its own box (js/table-scroll.js), as code blocks do. */
+/*
+ * A table of the body text scrolls inside its own box (js/table-scroll.js), as code blocks do.
+ * 2.4.7 Focus Visible, 1.4.11 Non-text Contrast: its focus ring is blue-20, 5:1 on white (blue-50 was 2.9:1).
+ */
 .table-scroll {
   max-inline-size: 100%;
   overflow-x: auto;
 
   &:focus-visible {
-    outline: 2px solid var(--color--blue-50);
+    outline: 2px solid var(--color--blue-20);
     outline-offset: 2px;
   }
 }

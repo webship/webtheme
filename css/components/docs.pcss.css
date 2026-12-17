@@ -1373,6 +1373,21 @@
   overflow-x: auto;
 }
 
+/*
+ * 2.4.7 Focus Visible, 1.4.11 Non-text Contrast (WCAG 2.2 AA): a table or code block that scrolls takes the
+ * keyboard focus (docs.js), and shows a ring in the accent colour: 5:1 on the light page, 8:1 on the dark
+ * one. Drawn inside the box, so the frame around it does not clip it.
+ */
+.docs-article .docs-table:focus-visible,
+.docs-article .book-table:focus-visible,
+.docs-article .docs-table-scroll:focus-visible,
+.docs-article .table-scroll:focus-visible,
+.docs-article pre:focus-visible,
+.docs-article pre code:focus-visible {
+  outline: 2px solid var(--docs-accent);
+  outline-offset: -2px;
+}
+
 /* 2.5.8 Target Size (WCAG 2.2 AA): the quick links of a list are at least 24 px high. */
 .docs-article a.step-badge {
   display: inline-block;

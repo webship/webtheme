@@ -14,8 +14,10 @@ Feature: Webtheme renders via Single-Directory Components
     Then the "breadcrumb" SDC component is rendered
      And I see visible Webtheme page title
 
+  # Drupal 11.5 renders an access-denied admin route in the admin theme, so
+  # use a front-end route a visitor may not open.
   Scenario: An access-denied page still renders the page-title H1
-    Given I navigate to "/admin/people"
+    Given I navigate to "/user/1"
     Then I see visible Webtheme page title
      And I should see "Access denied"
 

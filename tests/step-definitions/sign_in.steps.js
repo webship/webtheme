@@ -101,7 +101,7 @@ foreach ($settings as $key => $value) { if (str_starts_with($key, 'sign_in_')) {
 echo json_encode(['admin' => \\Drupal::config('system.theme')->get('admin'), 'settings' => $keep]);`),
       );
       if (saved.admin === 'uikit_admin') {
-        drush('theme:install claro');
+        php(`\\Drupal::service('theme_installer')->install(['claro']);`);
         drush('config:set system.theme admin claro -y');
         drush('cache:rebuild');
       }
@@ -252,7 +252,7 @@ When(
   async function wrongPassword(account, times) {
     const name =
       account === 'the first user'
-        ? String(drush('sql:query "SELECT name FROM users_field_data WHERE uid = 1"')).trim()
+        ? String(php('echo \\Drupal\\user\\Entity\\User::load(1)->getAccountName();')).trim()
         : account;
     for (let attempt = 0; attempt < Number(times); attempt++) {
       // eslint-disable-next-line no-await-in-loop

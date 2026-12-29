@@ -1,0 +1,21 @@
+name: 'Basic page'
+description: "Basic page content type for the CI site on Drupal 12, whose core no longer ships the page_content_type recipe. The same as Drupal 11.5's recipe, with a core Long text body."
+type: 'Content type'
+install:
+  - node
+  - path
+  - text
+config:
+  import:
+    node:
+      - core.entity_view_mode.node.full
+      - core.entity_view_mode.node.rss
+      - core.entity_view_mode.node.teaser
+      - system.action.node_delete_action
+      - system.action.node_make_sticky_action
+      - system.action.node_make_unsticky_action
+      - system.action.node_promote_action
+      - system.action.node_publish_action
+      - system.action.node_save_action
+      - system.action.node_unpromote_action
+      - system.action.node_unpublish_action

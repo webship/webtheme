@@ -301,7 +301,9 @@ Given(
   /^the "([^"]*)" module is enabled$/,
   { timeout: 60000 },
   function (module) {
-    const enabled = drush("pm:list --status=enabled --field=name")
+    const enabled = drush(
+      `php:eval ${shellArgument('echo implode(PHP_EOL, array_keys(\\Drupal::moduleHandler()->getModuleList()));')}`,
+    )
       .split("\n")
       .map((name) => name.trim());
     return enabled.includes(module) ? undefined : "skipped";
@@ -375,7 +377,7 @@ Then(
   { timeout: 60000 },
   function (webform, email) {
     const count = drush(
-      `sql:query "SELECT COUNT(*) FROM webform_submission_data WHERE webform_id = '${webform}' AND name = 'email' AND value = '${email}'"`,
+      `php:eval ${shellArgument(`echo \\Drupal::database()->select("webform_submission_data", "d")->condition("webform_id", ${JSON.stringify(webform)})->condition("name", "email")->condition("value", ${JSON.stringify(email)})->countQuery()->execute()->fetchField();`)}`,
     );
     assert.ok(
       Number.parseInt(count, 10) > 0,

@@ -9,10 +9,19 @@ include:
 # No yarn.lock is committed; Yarn 4 defaults to immutable installs and would
 # refuse to create one. Allow lockfile creation in CI for every job.
 variables:
-  # For now, build and test with Drupal 11.4 and PHP 8.5.
-  DRUPAL_CORE: "11.4.x-dev"
-  _TARGET_PHP: "8.5"
+  # Build and test with Drupal 12 (set in the composer job below) and PHP 8.6.
+  _TARGET_PHP: "8.6"
+  # Drupal 11.5 too, on every pipeline, as a job that must pass.
+  OPT_IN_TEST_PREVIOUS_MINOR: 1
+  _AUTORUN_PREVIOUS_MINOR: "all"
+  CORE_PREVIOUS_MINOR: "~11.5.0"
   YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+
+composer:
+  variables:
+    # The CI templates give the composer job their stable core (11.5): build Drupal 12.
+    DRUPAL_CORE: "^12"
+    IGNORE_PROJECT_DRUPAL_CORE_VERSION: 0
 
 .composer-base:
   variables:
@@ -118,43 +127,38 @@ stylelint:
     # ── Test account password, for this job only ───────────────────────────
     - export DRUPAL_ADMIN_PASS=$(php -r "echo bin2hex(random_bytes(12));")
     # ── Drupal site install ─────────────────────────────────────────────────
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT site:install standard
-        --db-url=$SIMPLETEST_DB
-        --account-name="$DRUPAL_ADMIN_USER"
-        --account-mail="$DRUPAL_ADMIN_MAIL"
-        --account-pass="$DRUPAL_ADMIN_PASS"
-        --site-name="Webtheme Test"
-        -y
-    # ── Article/Basic page content types (Drupal 11.4 regression) ───────────
-    # Since core 11.4, the `standard` install profile no longer ships the
-    # Article/Basic page node types (or the Tags field/vocabulary) in its own
-    # config/install — they moved out to optional recipes that the interactive
-    # installer's "Add-ons" step applies for you. `drush site:install standard`
-    # skips that step entirely, so a non-interactive CI install (or any
-    # scripted install) ends up with zero content types and /node/add/article
-    # 404ing. Apply the same recipes the installer would have, so the site
-    # matches a normal "Standard" install: Article (+ Tags field, which pulls
-    # in the Tags vocabulary) and Basic page.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT recipe $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/article_tags -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT recipe $CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type -y
+    # Drush 15 gives its commands to Drupal's `dr`; take it whatever Drush the build resolved.
+    - composer --working-dir=$CI_PROJECT_DIR require --dev --update-with-all-dependencies --no-interaction --no-progress "drush/drush:^15@RC"
+    # Drupal 12 moved Claro out of core; the sign-in scenarios switch the admin theme to it.
+    - test -d $CI_PROJECT_DIR/$_WEB_ROOT/core/themes/claro || composer --working-dir=$CI_PROJECT_DIR require --no-interaction --no-progress "drupal/claro:^3"
+    # `dr install` prints the password of the first account: keep it out of the log.
+    - set -o pipefail && php $CI_PROJECT_DIR/vendor/bin/dr install standard --site-name="Webtheme Test" --password="$DRUPAL_ADMIN_PASS" -n | grep -v "^Password:"
+    # `dr install` names the first account admin; give it the suite's name.
+    - php $CI_PROJECT_DIR/vendor/bin/dr php:eval '$u = \Drupal\user\Entity\User::load(1); $u->setUsername(getenv("DRUPAL_ADMIN_USER")); $u->setEmail(getenv("DRUPAL_ADMIN_MAIL")); $u->save();'
+    # ── Basic page content type ─────────────────────────────────────────────
+    # The Standard profile ships no content types; the suite opens on a Basic
+    # page. Drupal 12 core no longer ships the page_content_type recipe: apply
+    # the copy in tests/fixtures (the same Basic page, with a core Long text
+    # body) when core has none.
+    - R=$CI_PROJECT_DIR/$_WEB_ROOT/core/recipes/page_content_type; test -d $R || R=$CI_PROJECT_DIR/tests/fixtures/page_content_type; php $CI_PROJECT_DIR/vendor/bin/dr recipe:apply $R -n
     # ── UI Suite modules and Display Builder used by the tests ──────────────
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT en ui_patterns_library ui_skins ui_styles_library ui_icons_patterns display_builder_page_layout display_builder_ui -y
+    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install ui_patterns_library,ui_skins,ui_styles_library,ui_icons_patterns,display_builder_page_layout,display_builder_ui --yes
     # ── Theme install + set as default ──────────────────────────────────────
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT theme:enable webtheme -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT config:set system.theme default webtheme -y
+    - php $CI_PROJECT_DIR/vendor/bin/dr ex:install webtheme --yes
+    - php $CI_PROJECT_DIR/vendor/bin/dr config:set system.theme default webtheme -n
     # ── Disable CSS/JS aggregation so per-library URLs are visible ──────────
     # Both the stored config AND a settings.php override: the override always
     # wins at runtime, so aggregation stays off regardless of what the test
     # environment or any config import sets.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT config:set system.performance css.preprocess 0 -y
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT config:set system.performance js.preprocess 0 -y
+    - php $CI_PROJECT_DIR/vendor/bin/dr config:set system.performance css.preprocess 0 -n
+    - php $CI_PROJECT_DIR/vendor/bin/dr config:set system.performance js.preprocess 0 -n
     - printf "\n\$config['system.performance']['css']['preprocess'] = FALSE;\n\$config['system.performance']['js']['preprocess'] = FALSE;\n\$config['system.logging']['error_level'] = 'verbose';\n" >> $CI_PROJECT_DIR/$_WEB_ROOT/sites/default/settings.php
     # ── Front page (Drupal 11.5) ────────────────────────────────────────────
     # From Drupal 11.5 a fresh Standard site opens on /admin/welcome, which a
     # visitor may not see (403). The suite reads the front end of the theme:
     # make a published Basic page the front page, as a real site has one.
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT php:eval '$n = \Drupal\node\Entity\Node::create(["type" => "page", "title" => "Welcome", "status" => 1]); $n->save(); \Drupal::configFactory()->getEditable("system.site")->set("page.front", "/node/" . $n->id())->save();'
-    - $CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT cache:rebuild
+    - php $CI_PROJECT_DIR/vendor/bin/dr php:eval '$n = \Drupal\node\Entity\Node::create(["type" => "page", "title" => "Welcome", "status" => 1]); $n->save(); \Drupal::configFactory()->getEditable("system.site")->set("page.front", "/node/" . $n->id())->save();'
+    - php $CI_PROJECT_DIR/vendor/bin/dr cache:rebuild
     # ── Front-page diagnostic ────────────────────────────────────────────────
     # Surface any server-side error before the browser suite runs. error_level
     # is forced to "verbose" above so a 500 renders the full exception +
@@ -162,15 +166,16 @@ stylelint:
     # Apache/PHP error log so the cause is visible even on a bare PHP fatal.
     - 'curl -s -o /tmp/front.html -w "front page HTTP=%{http_code}\n" http://localhost/ || true'
     - 'echo "----- front page body (first 120 lines) -----"; head -120 /tmp/front.html || true'
-    - '$CI_PROJECT_DIR/vendor/bin/drush --root=$CI_PROJECT_DIR/$_WEB_ROOT watchdog:show --count=25 --severity=Error --extended || true'
+    - 'php $CI_PROJECT_DIR/vendor/bin/dr watchdog:show --count=25 --severity=Error --extended || true'
     - 'echo "----- apache/php error log -----"; tail -80 /var/log/apache2/error.log 2>/dev/null || tail -80 /var/log/php*.log 2>/dev/null || true'
     # The scenarios log in through the login form, as the Webmaster account of
     # the site install (cucumber.js worldParameters.users).
-    # ── Drush as the web server user, for the custom steps ──────────────────
-    - chown -R www-data:www-data $CI_PROJECT_DIR/$_WEB_ROOT/sites/default/files
-    # runuser keeps every argument as it is ("$@"), like the PHP code and the
-    # SQL queries of the custom steps.
-    - printf '#!/bin/sh\nexec runuser -u www-data -- env HOME=/tmp %s/vendor/bin/drush --root=%s/%s --uri=http://localhost "$@"\n' "$CI_PROJECT_DIR" "$CI_PROJECT_DIR" "$_WEB_ROOT" > /usr/local/bin/drush-www
+    # ── Drush (core's dr) as the web server user, for the custom steps ──────
+    # `dr install` builds a SQLite site: Apache must own its database file.
+    - chown -R www-data:www-data $CI_PROJECT_DIR/$_WEB_ROOT/sites
+    # runuser keeps every argument as it is ("$@"), like the PHP code of the
+    # custom steps.
+    - printf '#!/bin/sh\ncd %s && exec runuser -u www-data -- env HOME=/tmp php %s/vendor/bin/dr "$@"\n' "$CI_PROJECT_DIR" "$CI_PROJECT_DIR" > /usr/local/bin/drush-www
     - chmod +x /usr/local/bin/drush-www
     # ── Node.js 24 ──────────────────────────────────────────────────────────
     - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -

@@ -14,6 +14,11 @@
  * hx-boost="false", and the main content gets the focus (autofocus) on the
  * boosted requests.
  *
+ * Drupal 11 ships HTMX 2, which lets the links inherit the hx-* attributes of
+ * the wrapper. Drupal 12 ships HTMX 4, which only passes on the attributes
+ * named with ":inherited" (and scrolls a boosted swap to the top itself), so
+ * the wrapper carries both forms; each version reads its own.
+ *
  * Available variables:
  * - children: Contains the child elements of the page.
  * - htmx_navigation: Whether the HTMX navigation is enabled.
@@ -25,7 +30,7 @@
 #}
 {% if children %}
   {% if htmx_navigation %}
-    <div class="dialog-off-canvas-main-canvas" data-off-canvas-main-canvas hx-boost="true" hx-target="[data-off-canvas-main-canvas]" hx-select="[data-off-canvas-main-canvas]" hx-select-oob="#{{ htmx_announcer_id }}:innerHTML" hx-swap="outerHTML show:window:top" hx-push-url="true">
+    <div class="dialog-off-canvas-main-canvas" data-off-canvas-main-canvas hx-boost="true" hx-target="[data-off-canvas-main-canvas]" hx-select="[data-off-canvas-main-canvas]" hx-select-oob="#{{ htmx_announcer_id }}:innerHTML" hx-swap="outerHTML show:window:top" hx-push-url="true" hx-boost:inherited="true" hx-target:inherited="[data-off-canvas-main-canvas]" hx-select:inherited="[data-off-canvas-main-canvas]" hx-select-oob:inherited="#{{ htmx_announcer_id }}:innerHTML" hx-swap:inherited="outerHTML" hx-push-url:inherited="true">
       {{ children }}
     </div>
   {% else %}

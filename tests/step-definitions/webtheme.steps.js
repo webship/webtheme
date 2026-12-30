@@ -905,8 +905,8 @@ After({ tags: "@ui-skins", timeout: 180000 }, function () {
   if (savedColorMode !== null) {
     drush(
       savedColorMode
-        ? `config:set webtheme.settings color_mode ${savedColorMode} --yes`
-        : "config:delete webtheme.settings color_mode --yes",
+        ? `config:set webtheme.settings color_mode ${savedColorMode} -n`
+        : "config:delete webtheme.settings color_mode -n",
     );
     savedColorMode = null;
   }

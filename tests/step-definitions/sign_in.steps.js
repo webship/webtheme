@@ -102,7 +102,7 @@ echo json_encode(['admin' => \\Drupal::config('system.theme')->get('admin'), 'se
       );
       if (saved.admin === 'uikit_admin') {
         php(`\\Drupal::service('theme_installer')->install(['claro']);`);
-        drush('config:set system.theme admin claro -y');
+        drush('config:set system.theme admin claro -n');
         drush('cache:rebuild');
       }
     }
